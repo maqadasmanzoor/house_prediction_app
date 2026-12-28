@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haven — House Price Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">haven<span>.</span></a>
+    <span class="top-note">A smarter way to estimate home value</span>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow">HOME VALUE ESTIMATOR</p>
+      <h1>Find the value<br>of your <em>next home.</em></h1>
+      <p class="intro-copy">Enter a few property details and our machine-learning model will estimate its sale price.</p>
+      <div class="trust-line"><span class="dot"></span> Powered by your Linear Regression model</div>
+    </section>
+
+    <section class="workspace">
+      <form class="form-card" method="POST" action="/">
+        <div class="form-heading">
+          <div>
+            <p class="eyebrow">PROPERTY DETAILS</p>
+            <h2>Tell us about the house</h2>
+          </div>
+          <span class="step">11 DETAILS</span>
+        </div>
+
+        <div class="fields">
+          {% for field, label, default in numeric_fields %}
+          <label class="field">
+            <span>{{ label }}</span>
+            <input type="number" step="any" name="{{ field }}"
+              value="{{ form_values.get(field, default) }}" required>
+          </label>
+          {% endfor %}
+
+          {% for field, label in categorical_fields %}
+          <label class="field">
+            <span>{{ label }}</span>
+            <select name="{{ field }}" required>
+              {% for option in dropdown_options[field] %}
+              <option value="{{ option }}" {% if form_values.get(field) == option %}selected{% elif not form_values.get(field) and loop.first %}selected{% endif %}>
+                {{ option }}
+              </option>
+              {% endfor %}
+            </select>
+          </label>
+          {% endfor %}
+        </div>
+
+        <button class="submit-btn" type="submit">Estimate my house price <span>→</span></button>
+        <p class="fine-print">This is an estimate from a machine-learning model, not a formal valuation.</p>
+      </form>
+
+      <aside class="result-card">
+        <p class="eyebrow light">YOUR ESTIMATE</p>
+        {% if prediction is not none %}
+          <div class="result-icon">✓</div>
+          <h2>Estimated sale price</h2>
+          <p class="price">£{{ "{:,.0f}".format(prediction) }}</p>
+          <p class="result-note">Your estimate is based on the details you submitted.</p>
+        {% else %}
+          <div class="house-art">⌂</div>
+          <h2>Your result will appear here</h2>
+          <p class="result-note">Complete the property details and select the estimate button to see your predicted price.</p>
+        {% endif %}
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        <div class="metrics">
+          <p class="eyebrow light">MODEL PERFORMANCE ON TEST DATA</p>
+          <div class="metric-row"><span>R² score</span><strong>{{ "%.3f"|format(metrics.r2) }}</strong></div>
+          <div class="metric-row"><span>Mean absolute error</span><strong>£{{ "{:,.0f}".format(metrics.mae) }}</strong></div>
+          <div class="metric-row"><span>Root mean squared error</span><strong>£{{ "{:,.0f}".format(metrics.rmse) }}</strong></div>
+        </div>
+        <p class="disclaimer">The currency symbol is a display choice. Your dataset does not specify a currency.</p>
+      </aside>
+    </section>
+    <footer>HAVEN · HOUSE PRICE PREDICTION PROJECT</footer>
+  </main>
+</body>
+</html>
